@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop & Soil Health Recommendation</title>
+    <link rel="icon" type="image/png" href="/images/logo.png">
+    <link rel="stylesheet" href="../../theme.css">
+    <link rel="stylesheet" href="../../main.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        
+        .header h1 {
+            color: var(--primary-green);
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .form-container {
+            background: var(--surface, rgba(255, 255, 255, 0.95));
+            border-radius: var(--border-radius-large);
+            padding: 2rem;
+            box-shadow: var(--shadow-medium);
+            margin-bottom: 2rem;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-green);
+        }
+        
+        .submit-btn {
+            background: linear-gradient(135deg, var(--primary-green), var(--secondary-green));
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: var(--border-radius);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+        
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .results-container {
+            display: none;
+            background: var(--surface, rgba(255, 255, 255, 0.95));
+            border-radius: var(--border-radius-large);
+            padding: 2rem;
+            box-shadow: var(--shadow-medium);
+            margin-top: 2rem;
+        }
+        
+        .result-card {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--primary-green);
+        }
+        
+        .result-card h3 {
+            color: var(--primary-green);
+            margin-bottom: 1rem;
+        }
+        
+        .crop-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .crop-item {
+            background: white;
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+        
+        .crop-item i {
+            font-size: 2rem;
+            color: var(--primary-green);
+            margin-bottom: 0.5rem;
+        }
+        
+        .soil-status {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .status-item {
+            background: white;
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+        
+        .status-good {
+            border-left: 4px solid #28a745;
+        }
+        
+        .status-warning {
+            border-left: 4px solid #ffc107;
+        }
+        
+        .status-danger {
+            border-left: 4px solid #dc3545;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary-green);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--primary-green);
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            transition: color 0.3s;
+        }
+        
+        .back-btn:hover {
+            color: var(--secondary-green);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="javascript:history.back()" class="back-btn">
+            <i class="fas fa-arrow-left"></i>
+            Back to Dashboard
+        </a>
+        
+        <div class="header">
+            <h1>🌾 Crop & Soil Health Recommendation</h1>
+            <p>Get personalized crop recommendations and soil health analysis based on your farm conditions</p>
+        </div>
+        
+        <div class="form-container">
+            <form id="recommendation-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="soil-ph">Soil pH</label>
+                        <input type="number" id="soil-ph" name="soil_ph" min="0" max="14" step="0.1" required placeholder="e.g., 6.5">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="soil-type">Soil Type</label>
+                        <select id="soil-type" name="soil_type" required>
+                            <option value="">Select soil type...</option>
+                            <option value="clay">Clay Soil</option>
+                            <option value="sandy">Sandy Soil</option>
+                            <option value="loamy">Loamy Soil</option>
+                            <option value="silty">Silty Soil</option>
+                            <option value="peaty">Peaty Soil</option>
+                            <option value="chalky">Chalky Soil</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="rainfall">Annual Rainfall (mm)</label>
+                        <input type="number" id="rainfall" name="rainfall" min="0" max="3000" required placeholder="e.g., 800">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="temperature">Average Temperature (°C)</label>
+                        <input type="number" id="temperature" name="temperature" min="-10" max="50" step="0.1" required placeholder="e.g., 25">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="nitrogen">Nitrogen Level (kg/ha)</label>
+                        <input type="number" id="nitrogen" name="nitrogen" min="0" max="500" step="0.1" placeholder="e.g., 50">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phosphorus">Phosphorus Level (kg/ha)</label>
+                        <input type="number" id="phosphorus" name="phosphorus" min="0" max="500" step="0.1" placeholder="e.g., 30">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="potassium">Potassium Level (kg/ha)</label>
+                        <input type="number" id="potassium" name="potassium" min="0" max="500" step="0.1" placeholder="e.g., 40">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="season">Growing Season</label>
+                        <select id="season" name="season" required>
+                            <option value="">Select season...</option>
+                            <option value="spring">Spring</option>
+                            <option value="summer">Summer</option>
+                            <option value="fall">Fall</option>
+                            <option value="winter">Winter</option>
+                            <option value="monsoon">Monsoon</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <button type="submit" class="submit-btn" id="submit-btn">
+                    <i class="fas fa-search"></i>
+                    Get Recommendations
+                </button>
+            </form>
+        </div>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Analyzing your soil conditions and generating recommendations...</p>
+        </div>
+        
+        <div class="results-container" id="results-container">
+            <h2>🌱 Your Personalized Recommendations</h2>
+            
+            <div class="result-card">
+                <h3>🌾 Recommended Crops</h3>
+                <p>Based on your soil conditions and climate, these crops will perform best:</p>
+                <div class="crop-list" id="crop-list">
+                    <!-- Crops will be populated here -->
+                </div>
+            </div>
+            
+            <div class="result-card">
+                <h3>🧪 Soil Health Analysis</h3>
+                <p>Current soil status and recommendations for improvement:</p>
+                <div class="soil-status" id="soil-status">
+                    <!-- Soil status will be populated here -->
+                </div>
+            </div>
+            
+            <div class="result-card">
+                <h3>🌿 Fertilizer Recommendations</h3>
+                <p id="fertilizer-recs">
+                    <!-- Fertilizer recommendations will be populated here -->
+                </p>
+            </div>
+            
+            <div class="result-card">
+                <h3>💧 Water Management</h3>
+                <p id="water-recs">
+                    <!-- Water management recommendations will be populated here -->
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('recommendation-form');
+            const loading = document.getElementById('loading');
+            const resultsContainer = document.getElementById('results-container');
+            
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                // Show loading
+                loading.style.display = 'block';
+                resultsContainer.style.display = 'none';
+                
+                // Get form data
+                const formData = new FormData(form);
+                const data = {};
+                formData.forEach((value, key) => {
+                    data[key] = parseFloat(value) || value;
+                });
+                
+                // Simulate API call with timeout
+                setTimeout(() => {
+                    generateRecommendations(data);
+                    loading.style.display = 'none';
+                    resultsContainer.style.display = 'block';
+                    resultsContainer.scrollIntoView({ behavior: 'smooth' });
+                }, 2000);
+            });
+            
+            function generateRecommendations(data) {
+                // Generate crop recommendations
+                const crops = getCropRecommendations(data);
+                const cropList = document.getElementById('crop-list');
+                cropList.innerHTML = crops.map(crop => `
+                    <div class="crop-item">
+                        <i class="fas fa-seedling"></i>
+                        <h4>${crop.name}</h4>
+                        <p>${crop.reason}</p>
+                    </div>
+                `).join('');
+                
+                // Generate soil health analysis
+                const soilHealth = getSoilHealthAnalysis(data);
+                const soilStatus = document.getElementById('soil-status');
+                soilStatus.innerHTML = soilHealth.map(status => `
+                    <div class="status-item status-${status.level}">
+                        <h4>${status.parameter}</h4>
+                        <p>${status.value}</p>
+                        <small>${status.status}</small>
+                    </div>
+                `).join('');
+                
+                // Generate fertilizer recommendations
+                const fertilizerRecs = getFertilizerRecommendations(data);
+                document.getElementById('fertilizer-recs').innerHTML = fertilizerRecs;
+                
+                // Generate water management recommendations
+                const waterRecs = getWaterRecommendations(data);
+                document.getElementById('water-recs').innerHTML = waterRecs;
+            }
+            
+            function getCropRecommendations(data) {
+                const crops = [];
+                
+                // Logic for crop recommendations based on conditions
+                if (data.soil_ph >= 6.0 && data.soil_ph <= 7.5 && data.temperature >= 20 && data.temperature <= 30) {
+                    crops.push({ name: 'Wheat', reason: 'Ideal pH and temperature' });
+                    crops.push({ name: 'Corn', reason: 'Perfect growing conditions' });
+                }
+                
+                if (data.rainfall >= 600 && data.rainfall <= 1200) {
+                    crops.push({ name: 'Rice', reason: 'Adequate rainfall' });
+                }
+                
+                if (data.temperature >= 25 && data.season === 'summer') {
+                    crops.push({ name: 'Tomatoes', reason: 'Warm season crop' });
+                    crops.push({ name: 'Peppers', reason: 'Heat tolerant' });
+                }
+                
+                if (data.soil_type === 'loamy') {
+                    crops.push({ name: 'Vegetables', reason: 'Loamy soil is perfect' });
+                    crops.push({ name: 'Legumes', reason: 'Good nitrogen fixation' });
+                }
+                
+                // Add default crops if none matched
+                if (crops.length === 0) {
+                    crops.push({ name: 'Soybeans', reason: 'Adaptable crop' });
+                    crops.push({ name: 'Millet', reason: 'Drought resistant' });
+                }
+                
+                return crops.slice(0, 6); // Return max 6 crops
+            }
+            
+            function getSoilHealthAnalysis(data) {
+                const analysis = [];
+                
+                // pH analysis
+                let phStatus = 'Good';
+                let phLevel = 'status-good';
+                if (data.soil_ph < 5.5 || data.soil_ph > 8.0) {
+                    phStatus = 'Needs Amendment';
+                    phLevel = 'status-danger';
+                } else if (data.soil_ph < 6.0 || data.soil_ph > 7.5) {
+                    phStatus = 'Slightly Off';
+                    phLevel = 'status-warning';
+                }
+                analysis.push({
+                    parameter: 'pH Level',
+                    value: data.soil_ph,
+                    status: phStatus,
+                    level: phLevel
+                });
+                
+                // Nitrogen analysis
+                let nStatus = 'Good';
+                let nLevel = 'status-good';
+                if (data.nitrogen < 20) {
+                    nStatus = 'Low - Add Nitrogen';
+                    nLevel = 'status-danger';
+                } else if (data.nitrogen < 40) {
+                    nStatus = 'Moderate';
+                    nLevel = 'status-warning';
+                }
+                analysis.push({
+                    parameter: 'Nitrogen',
+                    value: data.nitrogen + ' kg/ha',
+                    status: nStatus,
+                    level: nLevel
+                });
+                
+                // Phosphorus analysis
+                let pStatus = 'Good';
+                let pLevel = 'status-good';
+                if (data.phosphorus < 15) {
+                    pStatus = 'Low - Add Phosphorus';
+                    pLevel = 'status-danger';
+                } else if (data.phosphorus < 25) {
+                    pStatus = 'Moderate';
+                    pLevel = 'status-warning';
+                }
+                analysis.push({
+                    parameter: 'Phosphorus',
+                    value: data.phosphorus + ' kg/ha',
+                    status: pStatus,
+                    level: pLevel
+                });
+                
+                // Potassium analysis
+                let kStatus = 'Good';
+                let kLevel = 'status-good';
+                if (data.potassium < 20) {
+                    kStatus = 'Low - Add Potassium';
+                    kLevel = 'status-danger';
+                } else if (data.potassium < 35) {
+                    kStatus = 'Moderate';
+                    kLevel = 'status-warning';
+                }
+                analysis.push({
+                    parameter: 'Potassium',
+                    value: data.potassium + ' kg/ha',
+                    status: kStatus,
+                    level: kLevel
+                });
+                
+                return analysis;
+            }
+            
+            function getFertilizerRecommendations(data) {
+                let recommendations = '<ul>';
+                
+                if (data.nitrogen < 40) {
+                    recommendations += '<li>Apply nitrogen-rich fertilizer like urea or ammonium nitrate</li>';
+                }
+                if (data.phosphorus < 25) {
+                    recommendations += '<li>Add phosphorus using DAP or single super phosphate</li>';
+                }
+                if (data.potassium < 35) {
+                    recommendations += '<li>Use potassium-rich fertilizers like muriate of potash</li>';
+                }
+                
+                if (data.nitrogen >= 40 && data.phosphorus >= 25 && data.potassium >= 35) {
+                    recommendations += '<li>Your soil has adequate nutrients. Use maintenance fertilization only</li>';
+                }
+                
+                recommendations += '<li>Consider organic compost to improve soil structure</li>';
+                recommendations += '<li>Apply fertilizers based on soil test recommendations</li>';
+                recommendations += '</ul>';
+                
+                return recommendations;
+            }
+            
+            function getWaterRecommendations(data) {
+                let recommendations = '<ul>';
+                
+                if (data.rainfall < 500) {
+                    recommendations += '<li>Install drip irrigation system for water efficiency</li>';
+                    recommendations += '<li>Consider drought-resistant crops</li>';
+                } else if (data.rainfall > 1500) {
+                    recommendations += '<li>Ensure proper drainage to prevent waterlogging</li>';
+                    recommendations += '<li>Use raised beds for better drainage</li>';
+                } else {
+                    recommendations += '<li>Your rainfall is adequate for most crops</li>';
+                }
+                
+                recommendations += '<li>Water early in the morning to reduce evaporation</li>';
+                recommendations += '<li>Use mulch to retain soil moisture</li>';
+                recommendations += '<li>Monitor soil moisture regularly</li>';
+                recommendations += '</ul>';
+                
+                return recommendations;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Recommendation</title>
+    <link rel="icon" type="image/png" href="/images/logo.png">
+    <link rel="stylesheet" href="../../theme.css">
+    <link rel="stylesheet" href="../../main.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        
+        .header h1 {
+            color: var(--primary-green);
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .form-container {
+            background: var(--surface, rgba(255, 255, 255, 0.95));
+            border-radius: var(--border-radius-large);
+            padding: 2rem;
+            box-shadow: var(--shadow-medium);
+            margin-bottom: 2rem;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-green);
+        }
+        
+        .submit-btn {
+            background: linear-gradient(135deg, var(--primary-green), var(--secondary-green));
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: var(--border-radius);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+        
+        .results-container {
+            display: none;
+            background: var(--surface, rgba(255, 255, 255, 0.95));
+            border-radius: var(--border-radius-large);
+            padding: 2rem;
+            box-shadow: var(--shadow-medium);
+            margin-top: 2rem;
+        }
+        
+        .crop-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .crop-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-light);
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .crop-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-medium);
+        }
+        
+        .crop-icon {
+            font-size: 3rem;
+            color: var(--primary-green);
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+        
+        .crop-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary-green);
+            text-align: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .crop-details {
+            text-align: center;
+            color: var(--text-medium);
+            margin-bottom: 1rem;
+        }
+        
+        .crop-suitability {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .suitability-score {
+            background: var(--primary-green);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary-green);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--primary-green);
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            transition: color 0.3s;
+        }
+        
+        .back-btn:hover {
+            color: var(--secondary-green);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="javascript:history.back()" class="back-btn">
+            <i class="fas fa-arrow-left"></i>
+            Back to Dashboard
+        </a>
+        
+        <div class="header">
+            <h1>🌾 Smart Crop Recommendation</h1>
+            <p>Get AI-powered crop recommendations based on your soil and climate conditions</p>
+        </div>
+        
+        <div class="form-container">
+            <form id="crop-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="soil-ph">Soil pH</label>
+                        <input type="number" id="soil-ph" name="soil_ph" min="0" max="14" step="0.1" required placeholder="e.g., 6.5">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="soil-type">Soil Type</label>
+                        <select id="soil-type" name="soil_type" required>
+                            <option value="">Select soil type...</option>
+                            <option value="clay">Clay Soil</option>
+                            <option value="sandy">Sandy Soil</option>
+                            <option value="loamy">Loamy Soil</option>
+                            <option value="silty">Silty Soil</option>
+                            <option value="peaty">Peaty Soil</option>
+                            <option value="chalky">Chalky Soil</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="rainfall">Annual Rainfall (mm)</label>
+                        <input type="number" id="rainfall" name="rainfall" min="0" max="3000" required placeholder="e.g., 800">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="temperature">Average Temperature (°C)</label>
+                        <input type="number" id="temperature" name="temperature" min="-10" max="50" step="0.1" required placeholder="e.g., 25">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="season">Growing Season</label>
+                        <select id="season" name="season" required>
+                            <option value="">Select season...</option>
+                            <option value="spring">Spring</option>
+                            <option value="summer">Summer</option>
+                            <option value="fall">Fall</option>
+                            <option value="winter">Winter</option>
+                            <option value="monsoon">Monsoon</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="location">Location/Region</label>
+                        <input type="text" id="location" name="location" placeholder="e.g., North India, Coastal Region">
+                    </div>
+                </div>
+                
+                <button type="submit" class="submit-btn" id="submit-btn">
+                    <i class="fas fa-search"></i>
+                    Get Crop Recommendations
+                </button>
+            </form>
+        </div>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Analyzing your conditions and finding the best crops for your farm...</p>
+        </div>
+        
+        <div class="results-container" id="results-container">
+            <h2>🌱 Recommended Crops for Your Farm</h2>
+            <div class="crop-grid" id="crop-grid">
+                <!-- Crop recommendations will be populated here -->
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('crop-form');
+            const loading = document.getElementById('loading');
+            const resultsContainer = document.getElementById('results-container');
+            
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                // Show loading
+                loading.style.display = 'block';
+                resultsContainer.style.display = 'none';
+                
+                // Get form data
+                const formData = new FormData(form);
+                const data = {};
+                formData.forEach((value, key) => {
+                    data[key] = parseFloat(value) || value;
+                });
+                
+                // Simulate API call with timeout
+                setTimeout(() => {
+                    generateCropRecommendations(data);
+                    loading.style.display = 'none';
+                    resultsContainer.style.display = 'block';
+                    resultsContainer.scrollIntoView({ behavior: 'smooth' });
+                }, 2000);
+            });
+            
+            function generateCropRecommendations(data) {
+                const crops = getCropsForConditions(data);
+                const cropGrid = document.getElementById('crop-grid');
+                
+                cropGrid.innerHTML = crops.map(crop => `
+                    <div class="crop-card">
+                        <div class="crop-icon">
+                            <i class="fas fa-${crop.icon}"></i>
+                        </div>
+                        <h3 class="crop-name">${crop.name}</h3>
+                        <p class="crop-details">${crop.description}</p>
+                        <div class="crop-suitability">
+                            <span class="suitability-score">${crop.suitability}% Match</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            function getCropsForConditions(data) {
+                const crops = [];
+                
+                // Wheat - good for moderate temperature and rainfall
+                if (data.temperature >= 15 && data.temperature <= 25 && 
+                    data.rainfall >= 400 && data.rainfall <= 800) {
+                    crops.push({
+                        name: 'Wheat',
+                        icon: 'seedling',
+                        description: 'Ideal for temperate climates with moderate rainfall',
+                        suitability: 85
+                    });
+                }
+                
+                // Rice - needs high rainfall and warm temperature
+                if (data.rainfall >= 1000 && data.temperature >= 20) {
+                    crops.push({
+                        name: 'Rice',
+                        icon: 'water',
+                        description: 'Perfect for high rainfall areas with warm temperatures',
+                        suitability: 90
+                    });
+                }
+                
+                // Corn - needs warm temperature and moderate rainfall
+                if (data.temperature >= 20 && data.temperature <= 35 && 
+                    data.rainfall >= 500 && data.rainfall <= 1000) {
+                    crops.push({
+                        name: 'Corn',
+                        icon: 'corn',
+                        description: 'Thrives in warm conditions with moderate rainfall',
+                        suitability: 88
+                    });
+                }
+                
+                // Tomatoes - warm season crop
+                if (data.temperature >= 18 && data.season === 'summer') {
+                    crops.push({
+                        name: 'Tomatoes',
+                        icon: 'circle',
+                        description: 'Warm season crop, perfect for summer cultivation',
+                        suitability: 82
+                    });
+                }
+                
+                // Soybeans - versatile and adaptable
+                if (data.soil_ph >= 6.0 && data.soil_ph <= 7.0) {
+                    crops.push({
+                        name: 'Soybeans',
+                        icon: 'leaf',
+                        description: 'Adaptable legume, good for most soil conditions',
+                        suitability: 78
+                    });
+                }
+                
+                // Cotton - needs warm temperature and low humidity
+                if (data.temperature >= 25 && data.rainfall <= 800) {
+                    crops.push({
+                        name: 'Cotton',
+                        icon: 'cloud',
+                        description: 'Warm climate crop, prefers drier conditions',
+                        suitability: 75
+                    });
+                }
+                
+                // Sugarcane - needs high rainfall and temperature
+                if (data.rainfall >= 1000 && data.temperature >= 20) {
+                    crops.push({
+                        name: 'Sugarcane',
+                        icon: 'candy-cane',
+                        description: 'Tropical crop requiring high rainfall and warmth',
+                        suitability: 80
+                    });
+                }
+                
+                // Millets - drought resistant
+                if (data.rainfall <= 500 || data.temperature >= 25) {
+                    crops.push({
+                        name: 'Millets',
+                        icon: 'grain',
+                        description: 'Drought resistant, perfect for dry areas',
+                        suitability: 72
+                    });
+                }
+                
+                // Pulses - good for various conditions
+                if (data.soil_type === 'loamy' || data.soil_type === 'silty') {
+                    crops.push({
+                        name: 'Pulses',
+                        icon: 'dot-circle',
+                        description: 'Nutritious legumes, good for loamy soils',
+                        suitability: 76
+                    });
+                }
+                
+                // Potatoes - cool season crop
+                if (data.temperature >= 15 && data.temperature <= 25 && 
+                    (data.season === 'spring' || data.season === 'fall')) {
+                    crops.push({
+                        name: 'Potatoes',
+                        icon: 'circle',
+                        description: 'Cool season tuber crop, moderate temperature required',
+                        suitability: 79
+                    });
+                }
+                
+                // Sort by suitability and return top 6
+                crops.sort((a, b) => b.suitability - a.suitability);
+                return crops.slice(0, 6);
+            }
+        });
+    </script>
+</body>
+</html>
