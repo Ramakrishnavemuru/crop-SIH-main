@@ -1,12 +1,10 @@
 # Crop advisory experiments
 
-This repository brings together two agricultural software projects: a farmer-facing advisory interface and a soil recommendation project.
+Two agricultural software projects share this repository:
 
-| Directory | Purpose |
-| --- | --- |
-| [Smart-Crop-Advisory-System-main](Smart-Crop-Advisory-System-main/) | KrishiVaani: agricultural dashboard, crop planning, disease information and community interfaces |
-| [soil-recommendation-main](soil-recommendation-main/) | Soil recommendation work |
+- [KrishiVaani](Smart-Crop-Advisory-System-main/) — a farmer-facing dashboard with crop planning, disease information and community pages.
+- [Soil recommendation](soil-recommendation-main/) — soil recommendation work.
 
-Start with the [KrishiVaani documentation](Smart-Crop-Advisory-System-main/README.md) or its [getting started guide](Smart-Crop-Advisory-System-main/Agri/GETTING_STARTED.md).
+The [KrishiVaani README](Smart-Crop-Advisory-System-main/README.md) and [getting started guide](Smart-Crop-Advisory-System-main/Agri/GETTING_STARTED.md) are the best places to begin.
 
-The interface is a prototype; the presence of a prediction screen does not establish that a trained model or live service is connected. Recommendations should not replace local agronomic advice.
+These are prototypes. A prediction interface by itself does not establish that a trained model or live service is connected, and its recommendations are not a substitute for local agronomic advice.
