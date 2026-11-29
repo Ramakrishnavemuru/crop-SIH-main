@@ -1,22 +1,16 @@
 # KrishiVaani
 
-A browser-based prototype for exploring how agricultural information could be organized in one place. This version concentrates on the farmer-facing interface rather than backend infrastructure.
+A frontend prototype for bringing everyday agricultural information into one place. The [Agri folder](Agri/) contains the dashboard, weather and disease pages, crop calendar, planning tools, community pages, shopkeeper directory, organic farming guidance and chat interface.
 
-The [Agri directory](Agri/) contains a dashboard, weather and disease information, crop planning, a crop calendar, community pages, a shopkeeper directory, organic farming guidance and a chat interface. The styling supports light and dark themes.
-
-## Running the interface
-
-Serve the Agri folder with a local static server:
+## Open the project
 
 ```sh
 cd Agri
 python3 -m http.server 8000
 ```
 
-Visit http://localhost:8000. See [GETTING_STARTED.md](Agri/GETTING_STARTED.md) for additional project notes.
+Visit http://localhost:8000. More notes are in [GETTING_STARTED.md](Agri/GETTING_STARTED.md).
 
-The frontend uses HTML, CSS, JavaScript, browser local storage, Font Awesome and Google Fonts. Some screens use static information or simulated responses; live data and prediction accuracy are not established by this frontend alone.
+The interface uses HTML, CSS, JavaScript, local storage, Font Awesome and Google Fonts, with light and dark themes. Some responses and information are simulated.
 
-## Working on the project
-
-Pages and their associated styles and scripts are grouped under Agri. Crop recommendation, yield prediction, soil health and other modules have separate folders. When connecting a real service, document its data source, input validation and failure cases rather than silently replacing mock responses.
+Crop recommendation, yield prediction and soil health have separate folders. When connecting live services, document the data source, validation and error handling. The current frontend alone does not establish prediction accuracy.
