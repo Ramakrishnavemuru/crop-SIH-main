@@ -1,89 +1,22 @@
-﻿#  KrishiVaani - Pure HTML/CSS/JS Version
+# KrishiVaani
 
-A frontend-only version of the AgriTech web application built with pure HTML, CSS, and JavaScript. This version focuses on the user interface and client-side functionality without any backend dependencies.
+A browser-based prototype for exploring how agricultural information could be organized in one place. This version concentrates on the farmer-facing interface rather than backend infrastructure.
 
-##  Features
+The [Agri directory](Agri/) contains a dashboard, weather and disease information, crop planning, a crop calendar, community pages, a shopkeeper directory, organic farming guidance and a chat interface. The styling supports light and dark themes.
 
-- **Interactive Dashboard** - Modern agricultural dashboard interface
-- **Weather Information** - Weather tracking for agricultural planning  
-- **Disease Guide** - Plant disease identification and treatment info
-- **Farmer Network** - Community features and connections
-- **Shopkeeper Directory** - Local supplier listings
-- **Organic Farming** - Sustainable farming practices guide
-- **Crop Planning** - Tools for agricultural planning
-- **Responsive Design** - Works on all devices
-- **Dark/Light Theme** - Toggle between themes
+## Running the interface
 
-##  Technologies Used
+Serve the Agri folder with a local static server:
 
-- **HTML5** - Semantic markup
-- **CSS3** - Modern styling with flexbox/grid
-- **JavaScript (ES6+)** - Interactive functionality  
-- **Font Awesome** - Icons
-- **Google Fonts** - Typography
-- **Local Storage** - Data persistence
+```sh
+cd Agri
+python3 -m http.server 8000
+```
 
-##  Setup & Installation
+Visit http://localhost:8000. See [GETTING_STARTED.md](Agri/GETTING_STARTED.md) for additional project notes.
 
-1. Download or clone the project
-2. Open index.html in your web browser
-3. Navigate through the application
+The frontend uses HTML, CSS, JavaScript, browser local storage, Font Awesome and Google Fonts. Some screens use static information or simulated responses; live data and prediction accuracy are not established by this frontend alone.
 
-No server setup required!
+## Working on the project
 
-##  Project Structure
-
-`
-AgriTech-Frontend/
- index.html              # Landing page
- dashboard.html           # Main dashboard
- about.html              # About page
- weather.html            # Weather tracking
- disease.html            # Disease information
- farmer.html             # Farmer network
- shopkeeper.html         # Shopkeeper directory
- organic.html            # Organic farming guide
- plantation.html         # Plantation guidance
- feed-back.html          # Feedback form
- chat.html               # Chat interface
- cropCalendar.html       # Crop calendar
- *.css                   # Stylesheets
- *.js                    # JavaScript files
- images/                 # Static images
-`
-
-##  Key Differences from Backend Version
-
-- **No Server Required** - Pure frontend implementation
-- **Local Storage** - Data stored in browser instead of database
-- **Static Content** - Information displayed from static data
-- **Client-side Logic** - All processing done in browser
-- **Mock APIs** - Simulated backend responses
-
-##  Getting Started
-
-1. Open index.html in your browser
-2. Explore the dashboard via dashboard.html
-3. Navigate through different agricultural tools and guides
-4. Use the theme toggle for dark/light mode
-
-##  Mobile Support
-
-- Fully responsive design
-- Touch-friendly interface
-- Optimized for mobile devices
-
-##  Customization
-
-- Modify CSS files for styling changes
-- Update JavaScript for functionality changes
-- Add new pages following existing structure
-- Replace images in the images/ folder
-
-##  License
-
-Open source - Feel free to use and modify!
-
-**Enjoy exploring AgriTech Frontend! **
-
-
+Pages and their associated styles and scripts are grouped under Agri. Crop recommendation, yield prediction, soil health and other modules have separate folders. When connecting a real service, document its data source, input validation and failure cases rather than silently replacing mock responses.
